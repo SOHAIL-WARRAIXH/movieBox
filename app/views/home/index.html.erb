@@ -1,0 +1,206 @@
+<!-- Hero Section -->
+<div class="relative h-screen">
+  <div class="absolute inset-0 bg-gradient-to-r from-black via-black/50 to-transparent z-10"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent z-10"></div>
+  
+  <!-- Hero Background -->
+  <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');">
+  </div>
+  
+  <!-- Hero Content -->
+  <div class="relative z-20 flex items-center justify-center h-full">
+    <div class="text-center max-w-4xl mx-auto px-4">
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 text-white">
+        Unlimited movies, TV shows, and more
+      </h1>
+      <p class="text-xl md:text-2xl mb-8 text-gray-300">
+        Watch anywhere. Cancel anytime.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="<%= movies_path %>" class="bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-lg text-lg font-semibold transition duration-300">
+          <i class="fas fa-play mr-2"></i>Browse Movies
+        </a>
+        <a href="<%= search_movies_path %>" class="bg-gray-800 hover:bg-gray-700 text-white px-8 py-4 rounded-lg text-lg font-semibold transition duration-300">
+          <i class="fas fa-search mr-2"></i>Search
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Movie Categories -->
+<div class="bg-black py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Trending Now -->
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold mb-6 text-white">Trending Now</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <% if @trending_movies && @trending_movies['results'] %>
+          <% @trending_movies['results'].first(6).each do |movie| %>
+            <div class="group relative">
+              <div class="aspect-[2/3] bg-gray-800 rounded-lg overflow-hidden">
+                <% if movie['poster_path'] %>
+                  <img src="https://image.tmdb.org/t/p/w500<%= movie['poster_path'] %>" 
+                       alt="<%= movie['title'] %>" 
+                       class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                <% else %>
+                  <div class="w-full h-full flex items-center justify-center bg-gray-700">
+                    <i class="fas fa-film text-4xl text-gray-500"></i>
+                  </div>
+                <% end %>
+              </div>
+              <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition duration-300 flex items-center justify-center">
+                <div class="opacity-0 group-hover:opacity-100 transition duration-300 text-center">
+                  <h3 class="text-white font-semibold text-sm mb-2"><%= movie['title'] %></h3>
+                  <div class="flex justify-center space-x-2">
+                    <a href="<%= movie_path(movie['id']) %>" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs">
+                      <i class="fas fa-play mr-1"></i>Details
+                    </a>
+                    <button class="bg-gray-800 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs">
+                      <i class="fas fa-plus mr-1"></i>Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <!-- Placeholder cards -->
+          <% 6.times do %>
+            <div class="aspect-[2/3] bg-gray-800 rounded-lg animate-pulse"></div>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+
+    <!-- Action Movies -->
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold mb-6 text-white">Action Movies</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <% if @action_movies && @action_movies['results'] %>
+          <% @action_movies['results'].first(6).each do |movie| %>
+            <div class="group relative">
+              <div class="aspect-[2/3] bg-gray-800 rounded-lg overflow-hidden">
+                <% if movie['poster_path'] %>
+                  <img src="https://image.tmdb.org/t/p/w500<%= movie['poster_path'] %>" 
+                       alt="<%= movie['title'] %>" 
+                       class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                <% else %>
+                  <div class="w-full h-full flex items-center justify-center bg-gray-700">
+                    <i class="fas fa-film text-4xl text-gray-500"></i>
+                  </div>
+                <% end %>
+              </div>
+              <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition duration-300 flex items-center justify-center">
+                <div class="opacity-0 group-hover:opacity-100 transition duration-300 text-center">
+                  <h3 class="text-white font-semibold text-sm mb-2"><%= movie['title'] %></h3>
+                  <div class="flex justify-center space-x-2">
+                    <a href="<%= movie_path(movie['id']) %>" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs">
+                      <i class="fas fa-play mr-1"></i>Details
+                    </a>
+                    <button class="add-to-list-btn bg-gray-800 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs"
+                            data-movie-title="<%= movie['title'] %>"
+                            data-movie-id="<%= movie['id'] %>">
+                      <i class="fas fa-plus mr-1"></i>Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <!-- Placeholder cards -->
+          <% 6.times do %>
+            <div class="aspect-[2/3] bg-gray-800 rounded-lg animate-pulse"></div>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+
+    <!-- Comedy Movies -->
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold mb-6 text-white">Comedy Movies</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <% if @comedy_movies && @comedy_movies['results'] %>
+          <% @comedy_movies['results'].first(6).each do |movie| %>
+            <div class="group relative">
+              <div class="aspect-[2/3] bg-gray-800 rounded-lg overflow-hidden">
+                <% if movie['poster_path'] %>
+                  <img src="https://image.tmdb.org/t/p/w500<%= movie['poster_path'] %>" 
+                       alt="<%= movie['title'] %>" 
+                       class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                <% else %>
+                  <div class="w-full h-full flex items-center justify-center bg-gray-700">
+                    <i class="fas fa-film text-4xl text-gray-500"></i>
+                  </div>
+                <% end %>
+              </div>
+              <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition duration-300 flex items-center justify-center">
+                <div class="opacity-0 group-hover:opacity-100 transition duration-300 text-center">
+                  <h3 class="text-white font-semibold text-sm mb-2"><%= movie['title'] %></h3>
+                  <div class="flex justify-center space-x-2">
+                    <a href="<%= movie_path(movie['id']) %>" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs">
+                      <i class="fas fa-play mr-1"></i>Details
+                    </a>
+                    <button class="bg-gray-800 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs">
+                      <i class="fas fa-plus mr-1"></i>Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <!-- Placeholder cards -->
+          <% 6.times do %>
+            <div class="aspect-[2/3] bg-gray-800 rounded-lg animate-pulse"></div>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+
+    <!-- Drama Movies -->
+    <section class="mb-12">
+      <h2 class="text-2xl font-bold mb-6 text-white">Drama Movies</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <% if @drama_movies && @drama_movies['results'] %>
+          <% @drama_movies['results'].first(6).each do |movie| %>
+            <div class="group relative">
+              <div class="aspect-[2/3] bg-gray-800 rounded-lg overflow-hidden">
+                <% if movie['poster_path'] %>
+                  <img src="https://image.tmdb.org/t/p/w500<%= movie['poster_path'] %>" 
+                       alt="<%= movie['title'] %>" 
+                       class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                <% else %>
+                  <div class="w-full h-full flex items-center justify-center bg-gray-700">
+                    <i class="fas fa-film text-4xl text-gray-500"></i>
+                  </div>
+                <% end %>
+              </div>
+              <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition duration-300 flex items-center justify-center">
+                <div class="opacity-0 group-hover:opacity-100 transition duration-300 text-center">
+                  <h3 class="text-white font-semibold text-sm mb-2"><%= movie['title'] %></h3>
+                  <div class="flex justify-center space-x-2">
+                    <a href="<%= movie_path(movie['id']) %>" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs">
+                      <i class="fas fa-play mr-1"></i>Details
+                    </a>
+                    <button class="bg-gray-800 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs">
+                      <i class="fas fa-plus mr-1"></i>Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <!-- Placeholder cards -->
+          <% 6.times do %>
+            <div class="aspect-[2/3] bg-gray-800 rounded-lg animate-pulse"></div>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+
+  </div>
+</div>

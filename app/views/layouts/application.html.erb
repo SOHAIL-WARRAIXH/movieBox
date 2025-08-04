@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>MovieBox - Watch Latest Movies</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'red': {
+                500: '#ef4444',
+                600: '#dc2626',
+                700: '#b91c1c'
+              }
+            }
+          }
+        }
+      }
+    </script>
+    
+    <%= javascript_importmap_tags %>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom JavaScript for MovieBox -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // Initialize user data from localStorage
+        let userData = JSON.parse(localStorage.getItem('moviebox_user_data')) || {
+          watchlist: [],
+          favorites: []
+        };
+        
+        // Save user data to localStorage
+        function saveUserData() {
+          localStorage.setItem('moviebox_user_data', JSON.stringify(userData));
+        }
+        
+        // Update button states based on stored data
+        function updateButtonStates() {
+          // Update Add to List buttons
+          document.querySelectorAll('.add-to-list-btn').forEach(button => {
+            const movieId = button.getAttribute('data-movie-id');
+            if (userData.watchlist.includes(movieId)) {
+              button.classList.add('added');
+              button.innerHTML = '<i class="fas fa-check mr-2"></i>Added to List';
+              button.classList.add('bg-green-600', 'hover:bg-green-700');
+              button.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+            } else {
+              button.classList.remove('added');
+              button.innerHTML = '<i class="fas fa-plus mr-2"></i>Add to List';
+              button.classList.remove('bg-green-600', 'hover:bg-green-700');
+              button.classList.add('bg-gray-800', 'hover:bg-gray-700');
+            }
+          });
+          
+          // Update Like buttons
+          document.querySelectorAll('.like-btn').forEach(button => {
+            const movieId = button.getAttribute('data-movie-id');
+            if (userData.favorites.includes(movieId)) {
+              button.classList.add('liked');
+              button.innerHTML = '<i class="fas fa-heart mr-2"></i>Liked';
+              button.classList.add('bg-red-600', 'hover:bg-red-700');
+              button.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+            } else {
+              button.classList.remove('liked');
+              button.innerHTML = '<i class="fas fa-heart mr-2"></i>Like';
+              button.classList.remove('bg-red-600', 'hover:bg-red-700');
+              button.classList.add('bg-gray-800', 'hover:bg-gray-700');
+            }
+          });
+          
+          // Update sidebar counts
+          updateSidebarCounts();
+        }
+        
+        // Update sidebar counts
+        function updateSidebarCounts() {
+          const watchlistCount = document.getElementById('watchlist-count');
+          const favoritesCount = document.getElementById('favorites-count');
+          
+          if (watchlistCount) {
+            watchlistCount.textContent = userData.watchlist.length;
+          }
+          if (favoritesCount) {
+            favoritesCount.textContent = userData.favorites.length;
+          }
+        }
+        
+        // Populate sidebar with actual movie data
+        async function populateSidebar() {
+          const watchlistContainer = document.getElementById('watchlist-items');
+          const favoritesContainer = document.getElementById('favorites-items');
+          
+          if (!watchlistContainer || !favoritesContainer) return;
+          
+          // Clear existing content
+          watchlistContainer.innerHTML = '';
+          favoritesContainer.innerHTML = '';
+          
+          // Populate Watchlist
+          if (userData.watchlist.length > 0) {
+            for (const movieId of userData.watchlist) {
+              try {
+                const movieData = await fetchMovieData(movieId);
+                if (movieData) {
+                  const movieElement = createMovieElement(movieData, 'watchlist');
+                  watchlistContainer.appendChild(movieElement);
+                }
+              } catch (error) {
+                console.error('Error fetching movie data:', error);
+              }
+            }
+          } else {
+            watchlistContainer.innerHTML = '<div class="text-gray-400 text-sm italic">No movies in watchlist yet</div>';
+          }
+          
+          // Populate Favorites
+          if (userData.favorites.length > 0) {
+            for (const movieId of userData.favorites) {
+              try {
+                const movieData = await fetchMovieData(movieId);
+                if (movieData) {
+                  const movieElement = createMovieElement(movieData, 'favorites');
+                  favoritesContainer.appendChild(movieElement);
+                }
+              } catch (error) {
+                console.error('Error fetching movie data:', error);
+              }
+            }
+          } else {
+            favoritesContainer.innerHTML = '<div class="text-gray-400 text-sm italic">No favorite movies yet</div>';
+          }
+        }
+        
+        // Fetch movie data from TMDB API
+        async function fetchMovieData(movieId) {
+          try {
+            const response = await fetch(`/movies/${movieId}.json`);
+            if (response.ok) {
+              return await response.json();
+            }
+          } catch (error) {
+            console.error('Error fetching movie:', error);
+          }
+          return null;
+        }
+        
+        // Create movie element for sidebar
+        function createMovieElement(movie, type) {
+          const movieDiv = document.createElement('div');
+          movieDiv.className = 'flex items-center space-x-3 p-3 bg-gray-800 rounded-lg hover:bg-gray-700 transition duration-300';
+          
+          const posterPath = movie.poster_path ? 
+            `https://image.tmdb.org/t/p/w92${movie.poster_path}` : 
+            null;
+          
+          // Safe date parsing
+          let releaseYear = 'N/A';
+          if (movie.release_date && movie.release_date.trim() !== '') {
+            try {
+              releaseYear = new Date(movie.release_date).getFullYear();
+            } catch (error) {
+              releaseYear = 'N/A';
+            }
+          }
+          
+          movieDiv.innerHTML = `
+            <div class="flex-shrink-0">
+              ${posterPath ? 
+                `<img src="${posterPath}" alt="${movie.title}" class="w-12 h-16 object-cover rounded">` :
+                `<div class="w-12 h-16 bg-gray-700 rounded flex items-center justify-center">
+                   <i class="fas fa-film text-gray-500"></i>
+                 </div>`
+              }
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="text-white font-semibold text-sm truncate">${movie.title}</h4>
+              <p class="text-gray-400 text-xs">${releaseYear}</p>
+              ${movie.vote_average ? 
+                `<div class="flex items-center mt-1">
+                   <i class="fas fa-star text-yellow-400 text-xs mr-1"></i>
+                   <span class="text-gray-400 text-xs">${movie.vote_average.toFixed(1)}</span>
+                 </div>` : ''
+              }
+            </div>
+            <div class="flex-shrink-0">
+              <div class="flex space-x-1">
+                <a href="/movies/${movie.id}" class="text-gray-400 hover:text-white transition duration-300">
+                  <i class="fas fa-info-circle text-sm"></i>
+                </a>
+                <a href="/movies/${movie.id}/play" class="text-gray-400 hover:text-red-500 transition duration-300">
+                  <i class="fas fa-play text-sm"></i>
+                </a>
+                <button onclick="removeFromList('${movie.id}', '${type}')" class="text-gray-400 hover:text-red-500 transition duration-300">
+                  <i class="fas fa-times text-sm"></i>
+                </button>
+              </div>
+            </div>
+          `;
+          
+          return movieDiv;
+        }
+        
+        // Remove movie from list
+        function removeFromList(movieId, type) {
+          const movieTitle = document.querySelector(`[data-movie-id="${movieId}"]`)?.getAttribute('data-movie-title') || 'Movie';
+          
+          if (type === 'watchlist') {
+            userData.watchlist = userData.watchlist.filter(id => id !== movieId);
+            showNotification(`📝 Removed "${movieTitle}" from watchlist`, 'info');
+          } else if (type === 'favorites') {
+            userData.favorites = userData.favorites.filter(id => id !== movieId);
+            showNotification(`💔 Removed "${movieTitle}" from favorites`, 'info');
+          }
+          
+          saveUserData();
+          updateButtonStates();
+          populateSidebar();
+        }
+        
+        // Make removeFromList globally available
+        window.removeFromList = removeFromList;
+        
+        // Watch Now functionality
+        document.addEventListener('click', function(e) {
+          if (e.target.closest('.watch-now-btn')) {
+            e.preventDefault();
+            const movieTitle = e.target.closest('.watch-now-btn').getAttribute('data-movie-title');
+            const movieId = e.target.closest('.watch-now-btn').getAttribute('data-movie-id');
+            
+            // Redirect to the actual play page
+            window.location.href = `/movies/${movieId}/play`;
+          }
+        });
+        
+        // Add to List functionality
+        document.addEventListener('click', function(e) {
+          if (e.target.closest('.add-to-list-btn')) {
+            e.preventDefault();
+            const movieTitle = e.target.closest('.add-to-list-btn').getAttribute('data-movie-title');
+            const movieId = e.target.closest('.add-to-list-btn').getAttribute('data-movie-id');
+            const button = e.target.closest('.add-to-list-btn');
+            
+            // Toggle in localStorage
+            if (userData.watchlist.includes(movieId)) {
+              userData.watchlist = userData.watchlist.filter(id => id !== movieId);
+              showNotification(`📝 Removed "${movieTitle}" from your list`, 'info');
+            } else {
+              userData.watchlist.push(movieId);
+              showNotification(`📝 Added "${movieTitle}" to your list!`, 'success');
+            }
+            
+            saveUserData();
+            updateButtonStates();
+          }
+        });
+        
+        // Like functionality
+        document.addEventListener('click', function(e) {
+          if (e.target.closest('.like-btn')) {
+            e.preventDefault();
+            const movieTitle = e.target.closest('.like-btn').getAttribute('data-movie-title');
+            const movieId = e.target.closest('.like-btn').getAttribute('data-movie-id');
+            const button = e.target.closest('.like-btn');
+            
+            // Toggle in localStorage
+            if (userData.favorites.includes(movieId)) {
+              userData.favorites = userData.favorites.filter(id => id !== movieId);
+              showNotification(`💔 Unliked "${movieTitle}"`, 'info');
+            } else {
+              userData.favorites.push(movieId);
+              showNotification(`❤️ Liked "${movieTitle}"!`, 'success');
+            }
+            
+            saveUserData();
+            updateButtonStates();
+          }
+        });
+        
+        // Video Player Modal with actual video
+        function showVideoPlayer(movieTitle, movieId) {
+          // Remove existing modal
+          const existingModal = document.querySelector('.video-modal');
+          if (existingModal) {
+            existingModal.remove();
+          }
+          
+          // Create modal with actual video player
+          const modal = document.createElement('div');
+          modal.className = 'video-modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90';
+          modal.innerHTML = `
+            <div class="relative w-full max-w-6xl mx-4">
+              <div class="bg-gray-900 rounded-lg overflow-hidden shadow-2xl">
+                <!-- Header -->
+                <div class="flex items-center justify-between p-4 border-b border-gray-800">
+                  <h2 class="text-xl font-bold text-white">🎬 ${movieTitle}</h2>
+                  <button onclick="this.closest('.video-modal').remove()" class="text-gray-400 hover:text-white text-2xl">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                
+                <!-- Video Player -->
+                <div class="aspect-video bg-black">
+                  <video id="movie-player" class="w-full h-full" controls>
+                    <source src="https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4" type="video/mp4">
+                    <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                  </video>
+                </div>
+                
+                <!-- Video Info -->
+                <div class="p-4 bg-gray-800">
+                  <h3 class="text-white font-semibold mb-2">${movieTitle}</h3>
+                  <p class="text-gray-400 text-sm">Sample video for demonstration. In a real application, this would be the actual movie stream.</p>
+                </div>
+              </div>
+            </div>
+          `;
+          
+          // Add to page
+          document.body.appendChild(modal);
+          
+          // Show notification
+          showNotification(`🎬 Playing "${movieTitle}"...`, 'success');
+          
+          // Close modal on background click
+          modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+              modal.remove();
+            }
+          });
+          
+          // Close modal on escape key
+          document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modal.parentElement) {
+              modal.remove();
+            }
+          });
+        }
+        
+        // Toggle sidebar
+        document.addEventListener('click', function(e) {
+          if (e.target.closest('.sidebar-toggle')) {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('translate-x-full');
+            
+            // Populate sidebar when opened
+            if (!sidebar.classList.contains('translate-x-full')) {
+              populateSidebar();
+            }
+          }
+        });
+        
+        // Initialize button states
+        updateButtonStates();
+        populateSidebar(); // Populate sidebar on load
+        
+        // Notification system
+        function showNotification(message, type = 'info') {
+          // Remove existing notifications
+          const existingNotifications = document.querySelectorAll('.notification');
+          existingNotifications.forEach(notification => notification.remove());
+          
+          // Create notification element
+          const notification = document.createElement('div');
+          notification.className = `notification fixed top-20 right-4 z-50 px-6 py-4 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full`;
+          
+          // Set colors based on type
+          switch(type) {
+            case 'success':
+              notification.classList.add('bg-green-600', 'text-white');
+              break;
+            case 'error':
+              notification.classList.add('bg-red-600', 'text-white');
+              break;
+            case 'warning':
+              notification.classList.add('bg-yellow-600', 'text-white');
+              break;
+            default:
+              notification.classList.add('bg-blue-600', 'text-white');
+          }
+          
+          notification.innerHTML = `
+            <div class="flex items-center">
+              <span class="mr-2">${message}</span>
+              <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          `;
+          
+          // Add to page
+          document.body.appendChild(notification);
+          
+          // Animate in
+          setTimeout(() => {
+            notification.classList.remove('translate-x-full');
+          }, 100);
+          
+          // Auto remove after 3 seconds
+          setTimeout(() => {
+            notification.classList.add('translate-x-full');
+            setTimeout(() => {
+              if (notification.parentElement) {
+                notification.remove();
+              }
+            }, 300);
+          }, 3000);
+        }
+        
+        // Global notification function
+        window.showNotification = showNotification;
+
+        // Load More Movies functionality
+        document.addEventListener('click', function(e) {
+          if (e.target.closest('#load-more-btn')) {
+            e.preventDefault();
+            loadMoreMovies();
+          }
+        });
+        
+        async function loadMoreMovies() {
+          const loadMoreBtn = document.getElementById('load-more-btn');
+          const loadingIndicator = document.getElementById('loading-indicator');
+          const moviesGrid = document.querySelector('.grid');
+          
+          if (!loadMoreBtn || !loadingIndicator || !moviesGrid) return;
+          
+          const currentPage = parseInt(loadMoreBtn.getAttribute('data-page'));
+          const totalPages = parseInt(loadMoreBtn.getAttribute('data-total-pages'));
+          const nextPage = currentPage + 1;
+          
+          // Show loading state
+          loadMoreBtn.style.display = 'none';
+          loadingIndicator.classList.remove('hidden');
+          
+          try {
+            // Fetch more movies
+            const response = await fetch(`/movies?page=${nextPage}`);
+            if (response.ok) {
+              const html = await response.text();
+              
+              // Create a temporary container to parse the HTML
+              const tempDiv = document.createElement('div');
+              tempDiv.innerHTML = html;
+              
+              // Extract new movie cards
+              const newMovies = tempDiv.querySelectorAll('.group.relative');
+              
+              // Add new movies to the grid
+              newMovies.forEach(movieCard => {
+                moviesGrid.appendChild(movieCard.cloneNode(true));
+              });
+              
+              // Update button state
+              if (nextPage >= totalPages) {
+                loadMoreBtn.parentElement.innerHTML = '<p class="text-gray-400">You\'ve reached the end of all available movies!</p>';
+              } else {
+                loadMoreBtn.setAttribute('data-page', nextPage);
+                loadMoreBtn.style.display = 'inline-flex';
+              }
+              
+              // Update button states for new movies
+              updateButtonStates();
+              
+              // Show success notification
+              showNotification(`🎬 Loaded ${newMovies.length} more movies!`, 'success');
+            } else {
+              throw new Error('Failed to load more movies');
+            }
+          } catch (error) {
+            console.error('Error loading more movies:', error);
+            showNotification('❌ Failed to load more movies. Please try again.', 'error');
+            
+            // Restore button state
+            loadMoreBtn.style.display = 'inline-flex';
+          } finally {
+            // Hide loading indicator
+            loadingIndicator.classList.add('hidden');
+          }
+        }
+      });
+    </script>
+  </head>
+
+  <body class="bg-black text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-black bg-opacity-90 fixed w-full z-50 top-0">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <h1 class="text-red-600 text-2xl font-bold">MovieBox</h1>
+            </div>
+            <div class="hidden md:block">
+              <div class="ml-10 flex items-baseline space-x-4">
+                <%= link_to "Home", root_path, class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+                <%= link_to "Movies", movies_path, class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+                <%= link_to "Search", search_movies_path, class: "text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium" %>
+              </div>
+            </div>
+          </div>
+          <div class="hidden md:block">
+            <div class="ml-4 flex items-center md:ml-6 space-x-4">
+              <div class="relative">
+                <form action="<%= search_movies_path %>" method="get" class="flex">
+                  <input type="text" name="query" placeholder="Search movies..." 
+                         class="bg-gray-800 text-white px-4 py-2 rounded-l-md focus:outline-none focus:ring-2 focus:ring-red-500">
+                  <button type="submit" class="bg-red-600 px-4 py-2 rounded-r-md hover:bg-red-700">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </form>
+              </div>
+              <!-- Sidebar Toggle Button -->
+              <button class="sidebar-toggle bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition duration-300">
+                <i class="fas fa-bars mr-2"></i>My Lists
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="fixed top-16 right-0 h-full w-80 bg-gray-900 transform translate-x-full transition-transform duration-300 z-40 shadow-2xl">
+      <div class="p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-bold text-white">My MovieBox</h2>
+          <button class="sidebar-toggle text-gray-400 hover:text-white">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+        
+        <!-- Watchlist Section -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-white">
+              <i class="fas fa-list mr-2 text-red-500"></i>Watchlist
+            </h3>
+            <span id="watchlist-count" class="bg-red-600 text-white px-2 py-1 rounded-full text-xs font-bold">0</span>
+          </div>
+          <div id="watchlist-items" class="space-y-3">
+            <!-- Watchlist items will be populated by JavaScript -->
+            <div class="text-gray-400 text-sm italic">No movies in watchlist yet</div>
+          </div>
+        </div>
+        
+        <!-- Favorites Section -->
+        <div class="mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-white">
+              <i class="fas fa-heart mr-2 text-red-500"></i>Favorites
+            </h3>
+            <span id="favorites-count" class="bg-red-600 text-white px-2 py-1 rounded-full text-xs font-bold">0</span>
+          </div>
+          <div id="favorites-items" class="space-y-3">
+            <!-- Favorites items will be populated by JavaScript -->
+            <div class="text-gray-400 text-sm italic">No favorite movies yet</div>
+          </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="border-t border-gray-800 pt-6">
+          <h3 class="text-lg font-semibold text-white mb-4">Quick Actions</h3>
+          <div class="space-y-3">
+            <button class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition duration-300">
+              <i class="fas fa-download mr-2"></i>Download All
+            </button>
+            <button class="w-full bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition duration-300">
+              <i class="fas fa-share mr-2"></i>Share Lists
+            </button>
+            <button class="w-full bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition duration-300">
+              <i class="fas fa-cog mr-2"></i>Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-16">
+      <%= yield %>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 mt-20">
+      <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <h3 class="text-red-600 text-lg font-bold mb-4">MovieBox</h3>
+            <p class="text-gray-400">Watch the latest movies and TV shows anytime, anywhere.</p>
+          </div>
+          <div>
+            <h4 class="text-white font-semibold mb-4">Quick Links</h4>
+            <ul class="space-y-2">
+              <li><%= link_to "Home", root_path, class: "text-gray-400 hover:text-white" %></li>
+              <li><%= link_to "Movies", movies_path, class: "text-gray-400 hover:text-white" %></li>
+              <li><%= link_to "Search", search_movies_path, class: "text-gray-400 hover:text-white" %></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-white font-semibold mb-4">Genres</h4>
+            <ul class="space-y-2">
+              <li><a href="#" class="text-gray-400 hover:text-white">Action</a></li>
+              <li><a href="#" class="text-gray-400 hover:text-white">Comedy</a></li>
+              <li><a href="#" class="text-gray-400 hover:text-white">Drama</a></li>
+              <li><a href="#" class="text-gray-400 hover:text-white">Horror</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-white font-semibold mb-4">Contact</h4>
+            <div class="space-y-2">
+              <p class="text-gray-400">Created by Sohail Abbas</p>
+              <a href="mailto:sohailabbasarraich@gmail.com" class="text-gray-400 hover:text-white block">
+                <i class="fas fa-envelope mr-2"></i>sohailabbasarraich@gmail.com
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 pt-8 border-t border-gray-800 text-center">
+          <p class="text-gray-400">&copy; 2024 MovieBox. Created by Sohail Abbas. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

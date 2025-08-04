@@ -1,0 +1,250 @@
+<div class="bg-black min-h-screen">
+  <% if @movie && !@movie['error'] %>
+    <!-- Movie Hero Section -->
+    <div class="relative h-screen">
+      <!-- Backdrop Image -->
+      <div class="absolute inset-0">
+        <% if @movie['backdrop_path'] %>
+          <img src="https://image.tmdb.org/t/p/original<%= @movie['backdrop_path'] %>" 
+               alt="<%= @movie['title'] %>" 
+               class="w-full h-full object-cover">
+        <% else %>
+          <div class="w-full h-full bg-gradient-to-br from-gray-900 to-black"></div>
+        <% end %>
+      </div>
+      
+      <!-- Overlay -->
+      <div class="absolute inset-0 bg-gradient-to-r from-black via-black/50 to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+      
+      <!-- Content -->
+      <div class="relative z-10 flex items-end h-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <div class="flex flex-col md:flex-row items-end space-y-6 md:space-y-0 md:space-x-8">
+            <!-- Poster -->
+            <div class="flex-shrink-0">
+              <% if @movie['poster_path'] %>
+                <img src="https://image.tmdb.org/t/p/w500<%= @movie['poster_path'] %>" 
+                     alt="<%= @movie['title'] %>" 
+                     class="w-64 h-96 object-cover rounded-lg shadow-2xl">
+              <% else %>
+                <div class="w-64 h-96 bg-gray-800 rounded-lg shadow-2xl flex items-center justify-center">
+                  <i class="fas fa-film text-6xl text-gray-600"></i>
+                </div>
+              <% end %>
+            </div>
+            
+            <!-- Movie Info -->
+            <div class="flex-1">
+              <h1 class="text-4xl md:text-6xl font-bold text-white mb-4">
+                <%= @movie['title'] %>
+              </h1>
+              
+              <!-- Rating and Year -->
+              <div class="flex items-center space-x-4 mb-4">
+                <% if @movie['vote_average'] %>
+                  <div class="flex items-center">
+                    <i class="fas fa-star text-yellow-400 mr-2"></i>
+                    <span class="text-white text-lg"><%= @movie['vote_average'].round(1) %></span>
+                  </div>
+                <% end %>
+                <% if @movie['release_date'] && @movie['release_date'].present? %>
+                  <% begin %>
+                    <span class="text-gray-300 text-lg">
+                      <%= Date.parse(@movie['release_date']).year %>
+                    </span>
+                  <% rescue Date::Error %>
+                    <span class="text-gray-300 text-lg">N/A</span>
+                  <% end %>
+                <% end %>
+                <% if @movie['runtime'] %>
+                  <span class="text-gray-300 text-lg">
+                    <%= @movie['runtime'] %> min
+                  </span>
+                <% end %>
+              </div>
+              
+              <!-- Genres -->
+              <% if @movie['genres'] && @movie['genres'].any? %>
+                <div class="flex flex-wrap gap-2 mb-6">
+                  <% @movie['genres'].each do |genre| %>
+                    <span class="bg-red-600 text-white px-3 py-1 rounded-full text-sm">
+                      <%= genre['name'] %>
+                    </span>
+                  <% end %>
+                </div>
+              <% end %>
+              
+              <!-- Overview -->
+              <% if @movie['overview'] %>
+                <p class="text-gray-300 text-lg max-w-3xl mb-6">
+                  <%= @movie['overview'] %>
+                </p>
+              <% end %>
+              
+              <!-- Action Buttons -->
+              <div class="flex space-x-4">
+                <a href="<%= play_movie_path(@movie['id']) %>" class="bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-lg font-semibold transition duration-300">
+                  <i class="fas fa-play mr-2"></i>Watch Now
+                </a>
+                <button class="add-to-list-btn bg-gray-800 hover:bg-gray-700 text-white px-8 py-3 rounded-lg font-semibold transition duration-300"
+                        data-movie-title="<%= @movie['title'] %>"
+                        data-movie-id="<%= @movie['id'] %>">
+                  <i class="fas fa-plus mr-2"></i>Add to List
+                </button>
+                <button class="like-btn bg-gray-800 hover:bg-gray-700 text-white px-8 py-3 rounded-lg font-semibold transition duration-300"
+                        data-movie-title="<%= @movie['title'] %>"
+                        data-movie-id="<%= @movie['id'] %>">
+                  <i class="fas fa-heart mr-2"></i>Like
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Movie Details Section -->
+    <div class="bg-black py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          
+          <!-- Main Content -->
+          <div class="lg:col-span-2">
+            
+            <!-- Cast & Crew -->
+            <% if @movie['credits'] && @movie['credits']['cast'] %>
+              <section class="mb-12">
+                <h2 class="text-2xl font-bold text-white mb-6">Cast & Crew</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  <% @movie['credits']['cast'].first(10).each do |cast_member| %>
+                    <div class="text-center">
+                      <div class="w-20 h-20 mx-auto mb-2 rounded-full overflow-hidden bg-gray-800 flex items-center justify-center">
+                        <% if cast_member['profile_path'] %>
+                          <img src="https://image.tmdb.org/t/p/w200<%= cast_member['profile_path'] %>" 
+                               alt="<%= cast_member['name'] %>" 
+                               class="w-full h-full object-cover">
+                        <% else %>
+                          <i class="fas fa-user text-2xl text-gray-500"></i>
+                        <% end %>
+                      </div>
+                      <h3 class="text-white font-semibold text-sm"><%= cast_member['name'] %></h3>
+                      <p class="text-gray-400 text-xs"><%= cast_member['character'] %></p>
+                    </div>
+                  <% end %>
+                </div>
+              </section>
+            <% end %>
+            
+            <!-- Videos -->
+            <% if @movie['videos'] && @movie['videos']['results'] && @movie['videos']['results'].any? %>
+              <section class="mb-12">
+                <h2 class="text-2xl font-bold text-white mb-6">Videos</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <% @movie['videos']['results'].first(4).each do |video| %>
+                    <% if video['site'] == 'YouTube' %>
+                      <div class="aspect-video bg-gray-800 rounded-lg overflow-hidden">
+                        <iframe src="https://www.youtube.com/embed/<%= video['key'] %>" 
+                                class="w-full h-full" 
+                                frameborder="0" 
+                                allowfullscreen>
+                        </iframe>
+                      </div>
+                    <% end %>
+                  <% end %>
+                </div>
+              </section>
+            <% end %>
+            
+          </div>
+          
+          <!-- Sidebar -->
+          <div class="lg:col-span-1">
+            
+            <!-- Production Companies -->
+            <% if @movie['production_companies'] && @movie['production_companies'].any? %>
+              <section class="mb-8">
+                <h3 class="text-xl font-bold text-white mb-4">Production Companies</h3>
+                <div class="space-y-3">
+                  <% @movie['production_companies'].each do |company| %>
+                    <div class="flex items-center space-x-3">
+                      <% if company['logo_path'] %>
+                        <img src="https://image.tmdb.org/t/p/w200<%= company['logo_path'] %>" 
+                             alt="<%= company['name'] %>" 
+                             class="w-8 h-8 object-contain">
+                      <% else %>
+                        <div class="w-8 h-8 bg-gray-700 rounded flex items-center justify-center">
+                          <i class="fas fa-building text-gray-500"></i>
+                        </div>
+                      <% end %>
+                      <span class="text-gray-300"><%= company['name'] %></span>
+                    </div>
+                  <% end %>
+                </div>
+              </section>
+            <% end %>
+            
+            <!-- Financial Info -->
+            <section class="mb-8">
+              <h3 class="text-xl font-bold text-white mb-4">Financial Information</h3>
+              <div class="space-y-3">
+                <% if @movie['budget'] && @movie['budget'] > 0 %>
+                  <div class="flex justify-between">
+                    <span class="text-gray-400">Budget:</span>
+                    <span class="text-white">$<%= number_with_delimiter(@movie['budget']) %></span>
+                  </div>
+                <% end %>
+                <% if @movie['revenue'] && @movie['revenue'] > 0 %>
+                  <div class="flex justify-between">
+                    <span class="text-gray-400">Revenue:</span>
+                    <span class="text-white">$<%= number_with_delimiter(@movie['revenue']) %></span>
+                  </div>
+                <% end %>
+              </div>
+            </section>
+            
+            <!-- Additional Info -->
+            <section>
+              <h3 class="text-xl font-bold text-white mb-4">Additional Information</h3>
+              <div class="space-y-3">
+                <% if @movie['status'] %>
+                  <div class="flex justify-between">
+                    <span class="text-gray-400">Status:</span>
+                    <span class="text-white"><%= @movie['status'] %></span>
+                  </div>
+                <% end %>
+                <% if @movie['original_language'] %>
+                  <div class="flex justify-between">
+                    <span class="text-gray-400">Language:</span>
+                    <span class="text-white"><%= @movie['original_language'].upcase %></span>
+                  </div>
+                <% end %>
+                <% if @movie['popularity'] %>
+                  <div class="flex justify-between">
+                    <span class="text-gray-400">Popularity:</span>
+                    <span class="text-white"><%= @movie['popularity'].round(1) %></span>
+                  </div>
+                <% end %>
+              </div>
+            </section>
+            
+          </div>
+          
+        </div>
+      </div>
+    </div>
+
+  <% else %>
+    <!-- Error State -->
+    <div class="bg-black min-h-screen flex items-center justify-center">
+      <div class="text-center">
+        <i class="fas fa-exclamation-triangle text-6xl text-red-600 mb-4"></i>
+        <h1 class="text-2xl font-bold text-white mb-2">Movie Not Found</h1>
+        <p class="text-gray-400 mb-6">The movie you're looking for doesn't exist or couldn't be loaded.</p>
+        <a href="<%= movies_path %>" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold transition duration-300">
+          Back to Movies
+        </a>
+      </div>
+    </div>
+  <% end %>
+</div>
