@@ -1,211 +1,188 @@
-# MovieBox - Netflix-like Movie Streaming Platform
+# 🎬 MovieBox - Netflix-like Movie Streaming Application
 
-A modern, responsive Rails application that allows users to browse and search for movies, similar to Netflix. Built with Rails 8, Tailwind CSS, and integrated with a movie API.
+A modern, responsive movie streaming application built with Ruby on Rails and integrated with TMDB API. Features a Netflix-like interface with real movie data, trailers, and user watchlists.
 
-## Features
+## ✨ Features
 
-- 🎬 **Netflix-like Design**: Dark theme with modern UI/UX
-- 📱 **Fully Responsive**: Works perfectly on desktop, tablet, and mobile
-- 🔍 **Movie Search**: Search for movies by title, genre, or keywords
-- 🏠 **Home Dashboard**: Featured movies with different categories
-- 📺 **Movie Details**: Detailed movie information with cast and crew
-- ⭐ **Movie Ratings**: Display movie ratings and reviews
-- 🎭 **Genre Categories**: Browse movies by different genres
-- 🎨 **Modern UI**: Beautiful animations and hover effects
+### 🎥 Movie Streaming
+- **Real Movie Trailers**: Watch actual movie trailers from YouTube via TMDB API
+- **Dedicated Play Page**: Full-screen video player with movie information
+- **Multiple Video Sources**: Browse all available videos for each movie
+- **Streaming Information**: See where to watch full movies (Netflix, Amazon, etc.)
 
-## Tech Stack
+### 📱 User Experience
+- **Watchlist Management**: Add/remove movies to your personal watchlist
+- **Favorites System**: Like and save your favorite movies
+- **Persistent Data**: All user data saved in localStorage (no account required)
+- **Responsive Design**: Works perfectly on desktop, tablet, and mobile
 
-- **Backend**: Ruby on Rails 8
-- **Frontend**: Tailwind CSS
+### 🎨 Netflix-like Interface
+- **Dark Theme**: Professional dark UI with red accents
+- **Movie Cards**: Hover effects and smooth animations
+- **Sidebar**: Quick access to your watchlist and favorites
+- **Search Functionality**: Find movies by title, actor, or genre
+
+### 🔍 Advanced Features
+- **Load More Movies**: Infinite scrolling with pagination
+- **Genre Categories**: Browse movies by Action, Comedy, Drama, etc.
+- **Movie Details**: Cast, crew, ratings, budget, and revenue information
+- **Real-time Updates**: Instant feedback for all user actions
+
+## 🚀 Technology Stack
+
+- **Backend**: Ruby on Rails 8.0.2
+- **Frontend**: Tailwind CSS, JavaScript (ES6+)
+- **API**: TMDB (The Movie Database) API
 - **Database**: PostgreSQL
-- **API**: Movie Database API (via RapidAPI)
-- **JavaScript**: Stimulus.js
+- **Video Player**: YouTube Embed API
 - **Icons**: Font Awesome
 
-## Prerequisites
-
-Before running this application, make sure you have the following installed:
+## 📋 Prerequisites
 
 - Ruby 3.4.4 or higher
-- Rails 8.0 or higher
+- Rails 8.0.2
 - PostgreSQL
-- Node.js (for Tailwind CSS)
+- Node.js (for asset compilation)
 
-## Installation
+## 🛠️ Installation
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
-   cd moviebox
+   git clone git@github.com:SOHAIL-WARRAIXH/movieBox.git
+   cd movieBox
    ```
 
-2. **Install Ruby dependencies**
+2. **Install dependencies**
    ```bash
    bundle install
    ```
 
-3. **Set up the database**
+3. **Set up database**
    ```bash
    rails db:create
    rails db:migrate
    ```
 
-4. **Build Tailwind CSS**
-   ```bash
-   rails tailwindcss:build
-   ```
+4. **Configure TMDB API**
+   - Get your API key from [TMDB](https://www.themoviedb.org/settings/api)
+   - Update the API key in `app/services/movie_api_service.rb`
 
-5. **Start the Rails server**
+5. **Start the server**
    ```bash
    rails server
    ```
 
-6. **Open your browser**
-   Navigate to `http://localhost:3000`
+6. **Visit the application**
+   ```
+   http://localhost:3000
+   ```
 
-## API Configuration
+## 🔧 Configuration
 
-The application uses the Movie Database API via RapidAPI. The API key is already configured in the `MovieApiService` class:
+### TMDB API Setup
+1. Sign up at [TMDB](https://www.themoviedb.org/signup)
+2. Go to Settings → API
+3. Request an API key
+4. Update the API key in the MovieApiService
 
-```ruby
-# app/services/movie_api_service.rb
-@headers = {
-  'X-Rapidapi-Key' => '0133590149msh110b14f3940941fp10fecbjsn9d3b1493975a',
-  'X-Rapidapi-Host' => 'yes-movie-api.p.rapidapi.com',
-  'Content-Type' => 'application/json'
-}
+### Environment Variables
+Create a `.env` file in the root directory:
+```env
+TMDB_API_KEY=your_api_key_here
+TMDB_ACCESS_TOKEN=your_access_token_here
 ```
 
-## Project Structure
+## 📁 Project Structure
 
 ```
-moviebox/
+movieBox/
 ├── app/
 │   ├── controllers/
-│   │   ├── home_controller.rb      # Home page controller
-│   │   └── movies_controller.rb    # Movies controller
-│   ├── models/
-│   │   └── movie.rb               # Movie model
+│   │   ├── home_controller.rb
+│   │   └── movies_controller.rb
 │   ├── services/
-│   │   └── movie_api_service.rb   # API service for movies
-│   ├── views/
-│   │   ├── home/
-│   │   │   └── index.html.erb     # Home page
-│   │   ├── movies/
-│   │   │   ├── index.html.erb     # All movies page
-│   │   │   ├── show.html.erb      # Movie details page
-│   │   │   └── search.html.erb    # Search page
-│   │   └── layouts/
-│   │       └── application.html.erb # Main layout
-│   └── assets/
-│       └── tailwind/
-│           └── application.css    # Tailwind CSS styles
+│   │   └── movie_api_service.rb
+│   └── views/
+│       ├── home/
+│       ├── movies/
+│       └── layouts/
 ├── config/
-│   └── routes.rb                  # Application routes
-└── db/
-    └── migrate/                   # Database migrations
+│   ├── routes.rb
+│   └── database.yml
+├── public/
+└── README.md
 ```
 
-## Routes
+## 🎯 Key Features Explained
 
-- `GET /` - Home page with featured movies
-- `GET /movies` - Browse all movies
-- `GET /movies/:id` - View movie details
+### Real Movie Playback
+- Fetches actual movie trailers from TMDB API
+- YouTube integration for high-quality video playback
+- Auto-play functionality with full controls
+
+### User Data Persistence
+- localStorage-based data storage
+- No server-side user accounts required
+- Cross-page data synchronization
+
+### Responsive Design
+- Mobile-first approach
+- Netflix-inspired UI/UX
+- Smooth animations and transitions
+
+## 🔗 API Endpoints
+
+- `GET /` - Home page with trending movies
+- `GET /movies` - All movies with pagination
+- `GET /movies/:id` - Movie details page
+- `GET /movies/:id/play` - Movie video player
 - `GET /movies/search` - Search movies
 
-## Features in Detail
-
-### Home Page
-- Hero section with call-to-action buttons
-- Trending movies section
-- Genre-based movie categories (Action, Comedy, Drama)
-- Responsive grid layout
-
-### Movie Browse
-- Grid layout of all available movies
-- Hover effects with movie information
-- Rating display
-- Release year information
-
-### Search Functionality
-- Real-time search with API integration
-- Popular search suggestions
-- Search results with movie details
-- No results handling
-
-### Movie Details
-- Full-screen hero section with backdrop
-- Movie poster and information
-- Cast and crew information
-- Movie statistics (budget, revenue)
-- Genre tags
-
-## Responsive Design
-
-The application is fully responsive and works on:
-- **Desktop**: Full layout with 6-column grid
-- **Tablet**: 4-column grid layout
-- **Mobile**: 2-column grid layout
-- **Navigation**: Collapsible menu for mobile
-
-## Customization
+## 🎨 Customization
 
 ### Styling
-- All styles are in `app/assets/tailwind/application.css`
-- Uses Tailwind CSS utility classes
-- Custom animations and transitions
+- Modify Tailwind CSS classes in views
+- Update color scheme in `tailwind.config.js`
+- Custom animations in `application.css`
 
-### API Integration
-- Modify `app/services/movie_api_service.rb` for different API endpoints
-- Update API keys in the service class
-- Add new movie data fields as needed
+### Features
+- Add new movie categories
+- Implement user authentication
+- Add movie reviews and ratings
+- Create movie recommendations
 
-## Development
-
-### Running in Development Mode
-```bash
-# Start the Rails server
-rails server
-
-# In another terminal, watch for CSS changes
-rails tailwindcss:watch
-```
-
-### Database
-```bash
-# Create database
-rails db:create
-
-# Run migrations
-rails db:migrate
-
-# Reset database
-rails db:reset
-```
-
-## Deployment
-
-The application is ready for deployment with:
-- PostgreSQL database
-- Asset compilation with Tailwind CSS
-- Environment-specific configurations
-
-## Contributing
+## 🤝 Contributing
 
 1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-## License
+## 📝 License
 
-This project is open source and available under the [MIT License](LICENSE).
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## Support
+## 👨‍💻 Author
 
-For support or questions, please open an issue in the repository.
+**Sohail Abbas**
+- Email: sohailabbasarraich@gmail.com
+- GitHub: [@SOHAIL-WARRAIXH](https://github.com/SOHAIL-WARRAIXH)
+
+## 🙏 Acknowledgments
+
+- [TMDB](https://www.themoviedb.org/) for providing the movie data API
+- [Tailwind CSS](https://tailwindcss.com/) for the styling framework
+- [Font Awesome](https://fontawesome.com/) for the icons
+- [YouTube](https://www.youtube.com/) for video hosting
+
+## 📊 Project Stats
+
+- **Lines of Code**: 2,000+
+- **API Calls**: TMDB Integration
+- **Features**: 15+ core features
+- **Responsive**: Mobile, Tablet, Desktop
 
 ---
 
-**Enjoy watching movies with MovieBox! 🎬🍿**
+⭐ **Star this repository if you found it helpful!**
